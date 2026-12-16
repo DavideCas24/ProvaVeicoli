@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Officina Rescaldina</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<header class="topbar">
+    <div class="brand">
+        <div class="brand-mark">OR</div>
+        <span class="brand-name">Officina Rescaldina</span>
+    </div>
+    <div class="topbar-actions">
+        <span class="counter">{veicoli.size} veicoli</span>
+        <a class="btn btn-export btn-sm" href="/veicoli/export">Esporta Excel</a>
+    </div>
+</header>
+
+<main class="container">
+    <div class="panels">
+        <section class="card">
+            <h2 class="card-title">Nuovo Veicolo</h2>
+            <form class="form-grid" action="/veicoli/add" method="post">
+                <input type="text" name="targa" placeholder="Targa (es. AB123CD)" required>
+                <select name="tipo" required>
+                    <option value="" disabled selected>Tipo veicolo</option>
+                    <option value="Auto">Auto</option>
+                    <option value="Moto">Moto</option>
+                    <option value="Furgone">Furgone</option>
+                </select>
+                <input type="text" name="nome" placeholder="Nome" required>
+                <input type="text" name="cognome" placeholder="Cognome" required>
+                <input type="tel" name="telefono" placeholder="Telefono" class="full-width" required>
+                <button type="submit" class="btn btn-primary full-width">Aggiungi Veicolo</button>
+            </form>
+        </section>
+
+        <section class="card">
+            <h2 class="card-title">Ricerca e Filtri</h2>
+            <form class="form-inline" action="/veicoli" method="get">
+                <input type="text" name="targa" placeholder="Cerca per targa" value="{targaCercata ?: ''}">
+                <select name="stato">
+                    <option value="">Tutti gli stati</option>
+                    <option value="IN_ATTESA" {#if statoSelezionato == 'IN_ATTESA'}selected{/if}>IN_ATTESA</option>
+                    <option value="IN_LAVORAZIONE" {#if statoSelezionato == 'IN_LAVORAZIONE'}selected{/if}>IN_LAVORAZIONE</option>
+                    <option value="PRONTO" {#if statoSelezionato == 'PRONTO'}selected{/if}>PRONTO</option>
+                    <option value="RITIRATO" {#if statoSelezionato == 'RITIRATO'}selected{/if}>RITIRATO</option>
+                </select>
+                <button type="submit" class="btn btn-primary">Filtra</button>
+                <a class="btn btn-secondary" href="/veicoli">Reset</a>
+            </form>
+        </section>
+    </div>
+
+    <section class="table-wrapper">
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Targa</th>
+                <th>Tipo</th>
+                <th>Cliente</th>
+                <th>Telefono</th>
+                <th>Stato</th>
+                <th>Ingresso</th>
+                <th>Inizio Lav.</th>
+                <th>Fine Lav.</th>
+                <th>Ritiro</th>
+                <th>Azioni</th>
+            </tr>
+            </thead>
+            <tbody>
+            {#for v in veicoli}
+                <tr>
+                    <td class="muted">{v.id}</td>
+                    <td><span class="plate">{v.targa}</span></td>
+                    <td>{v.tipo}</td>
+                    <td><strong>{v.nome} {v.cognome}</strong></td>
+                    <td class="muted">{v.telefono}</td>
+                    <td><span class="badge badge-{v.stato.name}">{v.stato.name}</span></td>
+                    <td class="muted">{v.dataIngresso}</td>
+                    <td class="muted">{v.dataInizioLavorazione ?: '—'}</td>
+                    <td class="muted">{v.dataFineLavorazione ?: '—'}</td>
+                    <td class="muted">{v.dataRitiro ?: '—'}</td>
+                    <td>
+                        <div class="actions">
+                            <form action="/veicoli/stato/{v.id}" method="post" class="actions">
+                                <select name="stato">
+                                    <option value="IN_ATTESA" {#if v.stato.name == 'IN_ATTESA'}selected{/if}>IN_ATTESA</option>
+                                    <option value="IN_LAVORAZIONE" {#if v.stato.name == 'IN_LAVORAZIONE'}selected{/if}>IN_LAVORAZIONE</option>
+                                    <option value="PRONTO" {#if v.stato.name == 'PRONTO'}selected{/if}>PRONTO</option>
+                                    <option value="RITIRATO" {#if v.stato.name == 'RITIRATO'}selected{/if}>RITIRATO</option>
+                                </select>
+                                <button type="submit" class="btn btn-primary btn-sm">Salva</button>
+                            </form>
+                            <form action="/veicoli/delete/{v.id}" method="post" onsubmit="return confirm('Eliminare il veicolo {v.targa}?');">
+                                <button type="submit" class="btn btn-danger btn-sm">Elimina</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            {#else}
+                <tr>
+                    <td colspan="11" class="empty-state">Nessun veicolo trovato.</td>
+                </tr>
+            {/for}
+            </tbody>
+        </table>
+    </section>
+</main>
+
+</body>
+</html>

@@ -1,38 +1,57 @@
-package it.officina.persistence.model;
+package it.officina.persistence.entity;
+
+import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
 
 import java.time.LocalDate;
 
+@Entity
+@Table(name = "veicolo")
 public class Veicolo {
-    private int id;
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
+
+    @NotBlank
+    @Column(name = "targa", nullable = false)
     private String targa;
+
+    @NotBlank
+    @Column(name = "proprietario", nullable = false)
     private String proprietario;
-    private String stato;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "stato", nullable = false)
+    private StatoLavorazione stato;
+
+    @Column(name = "data_ingresso", nullable = false)
     private LocalDate dataIngresso;
+
+    @Column(name = "data_inizio_lavorazione")
     private LocalDate dataInizioLavorazione;
+
+    @Column(name = "data_fine_lavorazione")
     private LocalDate dataFineLavorazione;
+
+    @Column(name = "data_ritiro")
     private LocalDate dataRitiro;
 
     public Veicolo() {
     }
 
-    public Veicolo(int id, String targa, String proprietario, String stato,
-                   LocalDate dataIngresso, LocalDate dataInizioLavorazione,
-                   LocalDate dataFineLavorazione, LocalDate dataRitiro) {
-        this.id = id;
+    public Veicolo(String targa, String proprietario) {
         this.targa = targa;
         this.proprietario = proprietario;
-        this.stato = stato;
-        this.dataIngresso = dataIngresso;
-        this.dataInizioLavorazione = dataInizioLavorazione;
-        this.dataFineLavorazione = dataFineLavorazione;
-        this.dataRitiro = dataRitiro;
+        this.stato = StatoLavorazione.IN_ATTESA;
+        this.dataIngresso = LocalDate.now();
     }
 
-    public int getId() {
+    public Integer getId() {
         return id;
     }
 
-    public void setId(int id) {
+    public void setId(Integer id) {
         this.id = id;
     }
 
@@ -52,11 +71,11 @@ public class Veicolo {
         this.proprietario = proprietario;
     }
 
-    public String getStato() {
+    public StatoLavorazione getStato() {
         return stato;
     }
 
-    public void setStato(String stato) {
+    public void setStato(StatoLavorazione stato) {
         this.stato = stato;
     }
 

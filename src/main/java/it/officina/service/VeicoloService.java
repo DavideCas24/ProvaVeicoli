@@ -42,8 +42,8 @@ public class VeicoloService {
     }
 
     @Transactional
-    public void addVeicolo(String targa, String proprietario) {
-        veicoloRepository.persist(new Veicolo(targa, proprietario));
+    public void addVeicolo(String targa, String tipo, String nome, String cognome, String telefono) {
+        veicoloRepository.persist(new Veicolo(targa, tipo, nome, cognome, telefono));
     }
 
     @Transactional
@@ -75,7 +75,7 @@ public class VeicoloService {
             Sheet sheet = workbook.createSheet("Veicoli");
 
             Row header = sheet.createRow(0);
-            String[] colonne = {"ID", "Targa", "Proprietario", "Stato", "Data Ingresso", "Inizio Lavorazione", "Fine Lavorazione", "Data Ritiro"};
+            String[] colonne = {"ID", "Targa", "Tipo", "Nome", "Cognome", "Telefono", "Stato", "Data Ingresso", "Inizio Lavorazione", "Fine Lavorazione", "Data Ritiro"};
             for (int i = 0; i < colonne.length; i++) {
                 header.createCell(i).setCellValue(colonne[i]);
             }
@@ -85,12 +85,15 @@ public class VeicoloService {
                 Row row = sheet.createRow(rowIdx++);
                 row.createCell(0).setCellValue(v.getId());
                 row.createCell(1).setCellValue(v.getTarga());
-                row.createCell(2).setCellValue(v.getProprietario());
-                row.createCell(3).setCellValue(v.getStato().name());
-                row.createCell(4).setCellValue(v.getDataIngresso() != null ? v.getDataIngresso().toString() : "");
-                row.createCell(5).setCellValue(v.getDataInizioLavorazione() != null ? v.getDataInizioLavorazione().toString() : "");
-                row.createCell(6).setCellValue(v.getDataFineLavorazione() != null ? v.getDataFineLavorazione().toString() : "");
-                row.createCell(7).setCellValue(v.getDataRitiro() != null ? v.getDataRitiro().toString() : "");
+                row.createCell(2).setCellValue(v.getTipo());
+                row.createCell(3).setCellValue(v.getNome());
+                row.createCell(4).setCellValue(v.getCognome());
+                row.createCell(5).setCellValue(v.getTelefono());
+                row.createCell(6).setCellValue(v.getStato().name());
+                row.createCell(7).setCellValue(v.getDataIngresso() != null ? v.getDataIngresso().toString() : "");
+                row.createCell(8).setCellValue(v.getDataInizioLavorazione() != null ? v.getDataInizioLavorazione().toString() : "");
+                row.createCell(9).setCellValue(v.getDataFineLavorazione() != null ? v.getDataFineLavorazione().toString() : "");
+                row.createCell(10).setCellValue(v.getDataRitiro() != null ? v.getDataRitiro().toString() : "");
             }
 
             for (int i = 0; i < colonne.length; i++) {

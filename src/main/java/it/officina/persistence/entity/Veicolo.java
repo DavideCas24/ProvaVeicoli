@@ -18,8 +18,20 @@ public class Veicolo {
     private String targa;
 
     @NotBlank
-    @Column(name = "proprietario", nullable = false)
-    private String proprietario;
+    @Column(name = "tipo", nullable = false)
+    private String tipo;
+
+    @NotBlank
+    @Column(name = "nome", nullable = false)
+    private String nome;
+
+    @NotBlank
+    @Column(name = "cognome", nullable = false)
+    private String cognome;
+
+    @NotBlank
+    @Column(name = "telefono", nullable = false)
+    private String telefono;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "stato", nullable = false)
@@ -40,9 +52,13 @@ public class Veicolo {
     public Veicolo() {
     }
 
-    public Veicolo(String targa, String proprietario) {
+    public Veicolo(String targa, String tipo, String nome, String cognome, String telefono) {
         this.targa = targa;
-        this.proprietario = proprietario;
+        this.targa = targa;
+        this.tipo = tipo;
+        this.nome = nome;
+        this.cognome = cognome;
+        this.telefono = telefono;
         this.stato = StatoLavorazione.IN_ATTESA;
         this.dataIngresso = LocalDate.now();
     }
@@ -63,12 +79,36 @@ public class Veicolo {
         this.targa = targa;
     }
 
-    public String getProprietario() {
-        return proprietario;
+    public String getTipo() {
+        return tipo;
     }
 
-    public void setProprietario(String proprietario) {
-        this.proprietario = proprietario;
+    public void setTipo(String tipo) {
+        this.tipo = tipo;
+    }
+
+    public String getNome() {
+        return nome;
+    }
+
+    public void setNome(String nome) {
+        this.nome = nome;
+    }
+
+    public String getCognome() {
+        return cognome;
+    }
+
+    public void setCognome(String cognome) {
+        this.cognome = cognome;
+    }
+
+    public String getTelefono() {
+        return telefono;
+    }
+
+    public void setTelefono(String telefono) {
+        this.telefono = telefono;
     }
 
     public StatoLavorazione getStato() {

@@ -47,8 +47,11 @@ public class VeicoloResource {
     @Path("/add")
     @Consumes(MediaType.APPLICATION_FORM_URLENCODED)
     public Response add(@FormParam("targa") String targa,
-                        @FormParam("proprietario") String proprietario) {
-        veicoloService.addVeicolo(targa, proprietario);
+                        @FormParam("tipo") String tipo,
+                        @FormParam("nome") String nome,
+                        @FormParam("cognome") String cognome,
+                        @FormParam("telefono") String telefono) {
+        veicoloService.addVeicolo(targa, tipo, nome, cognome, telefono);
         return Response.seeOther(URI.create("/veicoli")).build();
     }
 

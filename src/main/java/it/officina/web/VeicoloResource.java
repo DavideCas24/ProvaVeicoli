@@ -67,4 +67,14 @@ public class VeicoloResource {
         veicoloService.deleteVeicolo(id);
         return Response.seeOther(URI.create("/veicoli")).build();
     }
+
+    @GET
+    @Path("/export")
+    @Produces("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    public Response exportExcel() {
+        byte[] file = veicoloService.exportToExcel();
+        return Response.ok(file)
+                .header("Content-Disposition", "attachment; filename=\"veicoli.xlsx\"")
+                .build();
+    }
 }

@@ -5,7 +5,13 @@ import it.officina.persistence.entity.Veicolo;
 import it.officina.persistence.repository.VeicoloRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.transaction.Transactional;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -58,5 +64,43 @@ public class VeicoloService {
     public void deleteVeicolo(int id) {
         Veicolo veicolo = getById(id);
         veicoloRepository.delete(veicolo);
+    }
+
+    public byte[] exportToExcel() {
+        List<Veicolo> veicoli = getAllVeicoli();
+
+        try (Workbook workbook = new XSSFWorkbook();
+             ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+
+            Sheet sheet = workbook.createSheet("Veicoli");
+
+            Row header = sheet.createRow(0);
+            String[] colonne = {"ID", "Targa", "Proprietario", "Stato", "Data Ingresso", "Inizio Lavorazione", "Fine Lavorazione", "Data Ritiro"};
+            for (int i = 0; i < colonne.length; i++) {
+                header.createCell(i).setCellValue(colonne[i]);
+            }
+
+            int rowIdx = 1;
+            for (Veicolo v : veicoli) {
+                Row row = sheet.createRow(rowIdx++);
+                row.createCell(0).setCellValue(v.getId());
+                row.createCell(1).setCellValue(v.getTarga());
+                row.createCell(2).setCellValue(v.getProprietario());
+                row.createCell(3).setCellValue(v.getStato().name());
+                row.createCell(4).setCellValue(v.getDataIngresso() != null ? v.getDataIngresso().toString() : "");
+                row.createCell(5).setCellValue(v.getDataInizioLavorazione() != null ? v.getDataInizioLavorazione().toString() : "");
+                row.createCell(6).setCellValue(v.getDataFineLavorazione() != null ? v.getDataFineLavorazione().toString() : "");
+                row.createCell(7).setCellValue(v.getDataRitiro() != null ? v.getDataRitiro().toString() : "");
+            }
+
+            for (int i = 0; i < colonne.length; i++) {
+                sheet.autoSizeColumn(i);
+            }
+
+            workbook.write(out);
+            return out.toByteArray();
+        } catch (IOException e) {
+            throw new RuntimeException("Errore durante l'esportazione Excel", e);
+        }
     }
 }

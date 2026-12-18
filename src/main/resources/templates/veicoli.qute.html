@@ -25,17 +25,30 @@
     <div class="panels">
         <section class="card">
             <h2 class="card-title">Nuovo Veicolo</h2>
-            <form class="form-grid" action="/veicoli/add" method="post">
-                <input type="text" name="targa" placeholder="Targa (es. AB123CD)" required>
-                <select name="tipo" required>
-                    <option value="" disabled selected>Tipo veicolo</option>
-                    <option value="Auto">Auto</option>
-                    <option value="Moto">Moto</option>
-                    <option value="Furgone">Furgone</option>
-                </select>
-                <input type="text" name="nome" placeholder="Nome" required>
-                <input type="text" name="cognome" placeholder="Cognome" required>
-                <input type="tel" name="telefono" placeholder="Telefono" class="full-width" required>
+            <form id="addVeicoloForm" class="form-grid" action="/veicoli/add" method="post" novalidate>
+                <div class="field">
+                    <input type="text" name="targa" placeholder="Targa*" minlength="7" maxlength="7" pattern="[A-Za-z][A-Za-z][0-9][0-9][0-9][A-Za-z][A-Za-z]" data-empty="Inserisci la targa." data-invalid="Formato non valido: usa 2 lettere, 3 numeri e 2 lettere&#10;(es. AB123CD)." required>                    <span class="field-error"></span>
+                </div>
+                <div class="field">
+                    <select name="tipo" data-empty="Seleziona il tipo di veicolo." required>
+                        <option value="" disabled selected>Tipo veicolo</option>
+                        <option value="Auto">Auto</option>
+                        <option value="Moto">Moto</option>
+                        <option value="Furgone">Furgone</option>
+                    </select>
+                    <span class="field-error"></span>
+                </div>
+                <div class="field">
+                    <input type="text" name="nome" placeholder="Nome*" maxlength="20" pattern="[A-Za-zÀ-ÿ'\s]+" data-empty="Inserisci il nome." data-invalid="Usa solo lettere, spazi o apostrofi." required>
+                    <span class="field-error"></span>
+                </div>
+                <div class="field">
+                    <input type="text" name="cognome" placeholder="Cognome*" maxlength="20" pattern="[A-Za-zÀ-ÿ'\s]+" data-empty="Inserisci il cognome." data-invalid="Usa solo lettere, spazi o apostrofi." required>
+                    <span class="field-error"></span>
+                </div>
+                <div class="field full-width">
+                    <input type="tel" name="telefono" placeholder="Telefono*" minlength="10" maxlength="10" pattern="[0-9]+" data-empty="Inserisci il numero di telefono." data-invalid="Inserisci esattamente 10 cifre numeriche." required>                    <span class="field-error"></span>
+                </div>
                 <button type="submit" class="btn btn-primary full-width">Aggiungi Veicolo</button>
             </form>
         </section>
@@ -43,7 +56,7 @@
         <section class="card">
             <h2 class="card-title">Ricerca e Filtri</h2>
             <form class="form-inline" action="/veicoli" method="get">
-                <input type="text" name="targa" placeholder="Cerca per targa" value="{targaCercata ?: ''}">
+                <input type="text" name="targa" placeholder="Cerca per targa" maxlength="7" value="{targaCercata ?: ''}">
                 <select name="stato">
                     <option value="">Tutti gli stati</option>
                     <option value="IN_ATTESA" {#if statoSelezionato == 'IN_ATTESA'}selected{/if}>IN_ATTESA</option>
@@ -61,7 +74,6 @@
         <table>
             <thead>
             <tr>
-                <th>ID</th>
                 <th>Targa</th>
                 <th>Tipo</th>
                 <th>Cliente</th>
@@ -77,7 +89,6 @@
             <tbody>
             {#for v in veicoli}
                 <tr>
-                    <td class="muted">{v.id}</td>
                     <td><span class="plate">{v.targa}</span></td>
                     <td>{v.tipo}</td>
                     <td><strong>{v.nome} {v.cognome}</strong></td>
@@ -98,21 +109,107 @@
                                 </select>
                                 <button type="submit" class="btn btn-primary btn-sm">Salva</button>
                             </form>
-                            <form action="/veicoli/delete/{v.id}" method="post" onsubmit="return confirm('Eliminare il veicolo {v.targa}?');">
-                                <button type="submit" class="btn btn-danger btn-sm">Elimina</button>
-                            </form>
+                            <button type="button" class="btn btn-danger btn-sm" data-id="{v.id}" data-targa="{v.targa}" onclick="openDeleteModal(this)">Elimina</button>
                         </div>
                     </td>
                 </tr>
             {#else}
                 <tr>
-                    <td colspan="11" class="empty-state">Nessun veicolo trovato.</td>
+                    <td colspan="10" class="empty-state">Nessun veicolo trovato.</td>
                 </tr>
             {/for}
             </tbody>
         </table>
     </section>
 </main>
+
+<div id="deleteModal" class="modal-overlay" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <h3 id="modalTitle" class="modal-title">Conferma eliminazione</h3>
+        <p class="modal-text">Vuoi davvero eliminare il veicolo con targa <span style="white-space: nowrap;"><span id="modalTarga" class="plate"></span>?</span><br>L'operazione non può essere annullata.</p>
+        <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" onclick="closeDeleteModal()">Annulla</button>
+            <form id="deleteForm" method="post">
+                <button type="submit" class="btn btn-danger-solid">Elimina</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    const deleteModal = document.getElementById('deleteModal');
+    const modalTarga = document.getElementById('modalTarga');
+    const deleteForm = document.getElementById('deleteForm');
+
+    function openDeleteModal(button) {
+        const id = button.getAttribute('data-id');
+        const targa = button.getAttribute('data-targa');
+        modalTarga.textContent = targa;
+        deleteForm.action = '/veicoli/delete/' + id;
+        deleteModal.classList.add('open');
+        deleteModal.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeDeleteModal() {
+        deleteModal.classList.remove('open');
+        deleteModal.setAttribute('aria-hidden', 'true');
+    }
+
+    deleteModal.addEventListener('click', function (event) {
+        if (event.target === deleteModal) {
+            closeDeleteModal();
+        }
+    });
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && deleteModal.classList.contains('open')) {
+            closeDeleteModal();
+        }
+    });
+
+    const addForm = document.getElementById('addVeicoloForm');
+    const fields = addForm.querySelectorAll('input, select');
+
+    function validateField(input) {
+        const errorSpan = input.parentElement.querySelector('.field-error');
+        let message = '';
+
+        if (input.validity.valueMissing) {
+            message = input.getAttribute('data-empty');
+        } else if (!input.validity.valid) {
+            message = input.getAttribute('data-invalid');
+        }
+
+        errorSpan.textContent = message;
+        input.classList.toggle('input-error', message !== '');
+        return message === '';
+    }
+
+    fields.forEach(function (field) {
+        field.addEventListener('input', function () {
+            if (field.classList.contains('input-error')) {
+                validateField(field);
+            }
+        });
+        field.addEventListener('change', function () {
+            if (field.classList.contains('input-error')) {
+                validateField(field);
+            }
+        });
+    });
+
+    addForm.addEventListener('submit', function (event) {
+        let isValid = true;
+        fields.forEach(function (field) {
+            if (!validateField(field)) {
+                isValid = false;
+            }
+        });
+        if (!isValid) {
+            event.preventDefault();
+        }
+    });
+</script>
 
 </body>
 </html>

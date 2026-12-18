@@ -2,6 +2,8 @@ package it.officina.persistence.entity;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 
 import java.time.LocalDate;
 
@@ -14,7 +16,9 @@ public class Veicolo {
     private Integer id;
 
     @NotBlank
-    @Column(name = "targa", nullable = false)
+    @Size(min = 7, max = 7)
+    @Pattern(regexp = "^[A-Za-z]{2}[0-9]{3}[A-Za-z]{2}$")
+    @Column(name = "targa", nullable = false, length = 7)
     private String targa;
 
     @NotBlank
@@ -22,15 +26,21 @@ public class Veicolo {
     private String tipo;
 
     @NotBlank
-    @Column(name = "nome", nullable = false)
+    @Size(max = 20)
+    @Pattern(regexp = "^[A-Za-zÀ-ÿ'\\s]+$")
+    @Column(name = "nome", nullable = false, length = 20)
     private String nome;
 
     @NotBlank
-    @Column(name = "cognome", nullable = false)
+    @Size(max = 20)
+    @Pattern(regexp = "^[A-Za-zÀ-ÿ'\\s]+$")
+    @Column(name = "cognome", nullable = false, length = 20)
     private String cognome;
 
     @NotBlank
-    @Column(name = "telefono", nullable = false)
+    @Size(min = 10, max = 10)
+    @Pattern(regexp = "^[0-9]+$")
+    @Column(name = "telefono", nullable = false, length = 10)
     private String telefono;
 
     @Enumerated(EnumType.STRING)

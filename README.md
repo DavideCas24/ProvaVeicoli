@@ -1,68 +1,37 @@
-# provaveicoli
+# Officina Rescaldina
 
-This project uses Quarkus, the Supersonic Subatomic Java Framework.
+Applicazione web per la gestione dei veicoli in officina, sviluppata con **Java**, **Quarkus** e **PostgreSQL**.
 
-If you want to learn more about Quarkus, please visit its website: <https://quarkus.io/>.
+## Funzionalità
+- Inserimento di nuovi veicoli con validazione dei campi (targa italiana, nome, cognome, telefono)
+- Ricerca per targa e filtro per stato di lavorazione
+- Aggiornamento dello stato (`IN_ATTESA`, `IN_LAVORAZIONE`, `PRONTO`, `RITIRATO`) con compilazione automatica delle date
+- Eliminazione dei veicoli tramite finestra di conferma
+- Esportazione dell'elenco in formato Excel
 
-## Running the application in dev mode
+## Tecnologie utilizzate
+- **Backend:** Java, Quarkus, Hibernate ORM, Hibernate Validator
+- **Database:** PostgreSQL
+- **Frontend:** Qute, HTML, CSS, JavaScript
 
-You can run your application in dev mode that enables live coding using:
+## Struttura del progetto
+- `entity`: modello `Veicolo` ed enum `StatoLavorazione`
+- `repository`: accesso ai dati su PostgreSQL (`VeicoloRepository`)
+- `service`: logica applicativa e gestione delle date (`VeicoloService`)
+- `web`: gestione delle richieste HTTP e pagine (`VeicoloResource`)
+- `resources`: template Qute (`veicoli.qute.html`), redirect iniziale (`index.html`) e stile (`style.css`)
 
-```shell script
-./mvnw quarkus:dev
-```
+## Endpoint principali
+| Metodo | Percorso | Descrizione |
+| :--- | :--- | :--- |
+| `GET` | `/veicoli` | Mostra l'elenco dei veicoli (supporta i filtri per `targa` e `stato`) |
+| `POST` | `/veicoli/add` | Inserisce un nuovo veicolo |
+| `POST` | `/veicoli/stato/{id}` | Aggiorna lo stato di lavorazione del veicolo |
+| `POST` | `/veicoli/delete/{id}` | Elimina il veicolo selezionato |
+| `GET` | `/veicoli/export` | Esporta l'elenco dei veicoli in formato Excel |
 
-> **_NOTE:_**  Quarkus now ships with a Dev UI, which is available in dev mode only at <http://localhost:8080/q/dev/>.
-
-## Packaging and running the application
-
-The application can be packaged using:
-
-```shell script
-./mvnw package
-```
-
-It produces the `quarkus-run.jar` file in the `target/quarkus-app/` directory.
-Be aware that it’s not an _über-jar_ as the dependencies are copied into the `target/quarkus-app/lib/` directory.
-
-The application is now runnable using `java -jar target/quarkus-app/quarkus-run.jar`.
-
-If you want to build an _über-jar_, execute the following command:
-
-```shell script
-./mvnw package -Dquarkus.package.jar.type=uber-jar
-```
-
-The application, packaged as an _über-jar_, is now runnable using `java -jar target/*-runner.jar`.
-
-## Creating a native executable
-
-You can create a native executable using:
-
-```shell script
-./mvnw package -Dnative
-```
-
-Or, if you don't have GraalVM installed, you can run the native executable build in a container using:
-
-```shell script
-./mvnw package -Dnative -Dquarkus.native.container-build=true
-```
-
-You can then execute your native executable with: `./target/provaveicoli-1.0-SNAPSHOT-runner`
-
-If you want to learn more about building native executables, please consult <https://quarkus.io/guides/maven-tooling>.
-
-## Related Guides
-
-- REST Jackson ([guide](https://quarkus.io/guides/rest#json-serialisation)): Jackson serialization support for Quarkus
-  REST. This extension is not compatible with the quarkus-resteasy extension, or any of the extensions that depend on it
-- JDBC Driver - PostgreSQL ([guide](https://quarkus.io/guides/datasource)): Connect to the PostgreSQL database via JDBC
-
-## Provided Code
-
-### REST
-
-Easily start your REST Web Services
-
-[Related guide section...](https://quarkus.io/guides/getting-started-reactive#reactive-jax-rs-resources)
+## Avvio del progetto
+1. Avvia il database PostgreSQL.
+2. Lancia l'applicazione da terminale:
+   ```bash
+   .\mvnw.cmd quarkus:dev
